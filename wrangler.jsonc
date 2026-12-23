@@ -1,0 +1,19 @@
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "agent-email",
+	"compatibility_date": "2026-12-01",
+	"main": "src/index.js",
+	"workers_dev": true,
+	"preview_urls": false,
+	"observability": { "enabled": true },
+	// Renews the Gmail watch and catches up on anything a notification missed.
+	"triggers": { "crons": ["17 * * * *"] },
+	"d1_databases": [
+		{ "binding": "DB", "database_name": "agent-email", "database_id": "f9f19ec0-b9a1-4e2d-a48c-d10ed119007f" }
+	],
+	"vars": {
+		"PUBSUB_TOPIC": "projects/agent-email-aj5/topics/gmail",
+		"PUSH_IDENTITY": "agent-email-push@agent-email-aj5.iam.gserviceaccount.com",
+		"PUSH_AUDIENCE": "https://agent-email.nqipomyrjb.workers.dev/gmail/push"
+	}
+}
