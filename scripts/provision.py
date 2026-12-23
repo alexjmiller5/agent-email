@@ -15,7 +15,8 @@ import httpx
 
 NAME = "agent-email"
 OP_CF_TOKEN = "op://4eeyrkqibibn7k4j6rz2fbzvxm/mxxpo6neiz3grdyrjj7rv7nume/credential"
-FIELDS = ["api-token", "account-id"]
+# Made in a browser (README): the operator supplies them in this script's environment.
+SUPPLIED = ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "GOOGLE_REFRESH_TOKEN", "HEALTHCHECK_URL"]
 
 
 def log(message: str) -> None:
@@ -75,16 +76,18 @@ def deployment_account() -> str:
         return account_id(c)
 
 
-MINTERS = {"api-token": mint_deploy_token, "account-id": deployment_account}
+MINTERS = {"api-token": mint_deploy_token, "account-id": deployment_account} | {
+    name: lambda name=name: os.environ[name] for name in SUPPLIED if os.environ.get(name)
+}
 
 
 def main() -> None:
     if sys.argv[1:] == ["--list"]:
-        print("\n".join(FIELDS))
-    elif len(sys.argv) == 3 and sys.argv[1] == "--field" and sys.argv[2] in FIELDS:
+        print("\n".join(MINTERS))
+    elif len(sys.argv) == 3 and sys.argv[1] == "--field" and sys.argv[2] in MINTERS:
         print(MINTERS[sys.argv[2]]())
     else:
-        sys.exit(f"usage: provision.py --list | --field {{{','.join(FIELDS)}}}")
+        sys.exit(f"usage: provision.py --list | --field {{{','.join(MINTERS)}}}")
 
 
 if __name__ == "__main__":
