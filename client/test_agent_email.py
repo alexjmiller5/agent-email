@@ -93,6 +93,12 @@ class ClientTests(unittest.TestCase):
         self.assertIn("email_watches = 'a reply (from:x", self.log("soma"))
         self.assertEqual(err, "")
 
+    def test_register_warns_when_no_session_can_be_resumed(self):
+        self.replies[("POST", "/v1/registrations")] = (201, REG)
+        self.soma(ROW | {"agent_sessions": None})
+        _, err = self.run_cli("register", TASK, "--about", "a reply")
+        self.assertIn("no resumable agent session", err)
+
     def test_register_refuses_a_closed_task(self):
         self.soma(ROW | {"status": "Completed"})
         with self.assertRaises(ae.Refused):
@@ -165,8 +171,10 @@ class ClientTests(unittest.TestCase):
         self.assertNotIn("REX_BLOCK", (self.tmp / "env").read_text())
 
     def test_a_failed_description_check_is_not_counted_as_no_match(self):
-        self.claude({"is_error": True, "result": "usage limit"}, code=1)
-        self.assertFalse(self.step(checks=[self.CHECK]))
+        answer = {"structured_output": {"matches": []}}
+        for reply, code in ({"is_error": True, "result": "usage limit"}, 1), (answer | {"is_error": True}, 0), (answer, 1):
+            self.claude(reply, code)
+            self.assertFalse(self.step(checks=[self.CHECK]))
         self.assertEqual(self.posted("/v1/checks/m1"), [])
 
     def test_mail_without_live_registrations_skips_the_model(self):

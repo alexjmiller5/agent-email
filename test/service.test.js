@@ -296,3 +296,15 @@ test('push accepts only Google-signed tokens for this service', async () => {
 	])
 		expect(await accepts(await signed({ ...claims, ...wrong }, keys))).toBe(false);
 });
+
+test('an unauthenticated push is refused', async () => {
+	const response = await worker.fetch(new Request('https://x/gmail/push', { method: 'POST' }), { DB: db });
+	expect(response.status).toBe(401);
+});
+
+test('a Gmail outage keeps the saved position, so nothing is skipped', async () => {
+	await add();
+	const { client } = gmail({ messages: [mail('m1')], history: ['m1'], broken: true });
+	await expect(sync(client, store, 2000)).rejects.toThrow();
+	expect(await store.get('history_id')).toBe('10');
+});

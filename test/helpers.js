@@ -44,6 +44,7 @@ export function google({
 	historyId = '50',
 	searches = {},
 	gone = false,
+	broken = false,
 	down = false
 }) {
 	const calls = [];
@@ -59,6 +60,7 @@ export function google({
 			return Response.json({ historyId, expiration: String(Date.now() + 7 * 86_400_000) });
 		if (path === '/profile') return Response.json({ historyId });
 		if (path === '/history') {
+			if (broken) return Response.json({}, { status: 500 });
 			if (gone) return Response.json({}, { status: 404 });
 			return Response.json({
 				historyId,

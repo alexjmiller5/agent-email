@@ -23,13 +23,8 @@ async function consider(gmail, store, ids, after, now, { describe }) {
 	const live = await store.live(now);
 	if (!live.length || !ids.length) return;
 	const hits = await searchHits(gmail, live, ids, after);
-	const threads = live.some((r) => r.searches.some((s) => s.startsWith('thread:')));
 	for (const id of ids) {
-		// Nothing can match it: do not even look at who sent it.
-		if (!hits.has(id) && !threads && !describe) continue;
-		if (await store.known(id)) {
-			if (!hits.has(id)) continue;
-		}
+		if (!hits.has(id) && (await store.known(id))) continue;
 		const message = await gmail.incoming(id);
 		if (!message) continue;
 		const open = live.filter((r) => covers(r, message));
