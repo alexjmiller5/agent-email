@@ -18,6 +18,8 @@ Cloudflare Worker + D1 (`src/`, `migrations/`) and a Python client and worker (`
 
 Worker, D1 database and Pub/Sub live under this project only: Worker and D1 `agent-email`; Google Cloud project `agent-email-aj5` (topic `gmail`, subscription `gmail-push`, service account `agent-email-push`, its own OAuth client, `gmail.readonly`). 1Password vault `Agent Email`. The CI token can edit only this Worker, so D1 migrations run with operator access: `just migrate` before pushing code that needs them.
 
+Healthchecks.io check `agent-email` (`8138855e-5412-4c98-963a-ee331375743e`): pinged after each successful hourly Gmail check at minute 17 UTC, two hours of grace, alerts by email.
+
 Runtime dependencies through their own interfaces: Soma CLI, Agent Wake CLI, Claude CLI.
 
 ## Work here
